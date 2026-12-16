@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>タイムズカー初心者向け 車種診断ナビ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            times: {
+              yellow: '#FFD400',
+              yellowHover: '#F5C800',
+              yellowLight: '#FFF9D6',
+              black: '#1E1E1E',
+              charcoal: '#2D2D2D',
+              bg: '#F7F7F4',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F7F4;
+      color: #1E1E1E;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-times-yellow selection:text-times-black">
+
+  <!-- ヘッダー -->
+  <header class="bg-times-black text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-bold tracking-wider uppercase bg-times-yellow text-times-black px-2 py-0.5 rounded">
+            初心者向け
+          </span>
+        </div>
+        <h1 class="text-base sm:text-lg font-black tracking-tight leading-tight mt-1">
+          タイムズカー車種診断ナビ
+        </h1>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 w-full max-w-xl mx-auto px-4 py-5 sm:py-7">
+    <!-- スタート＆質問エリア -->
+    <div id="quizContainer">
+      <!-- プログレスバー -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200/80 mb-4">
+        <div class="flex items-center justify-between text-xs font-bold text-gray-600 mb-2">
+          <span id="stepLabel" class="text-times-black font-black text-sm">STEP 1 / 8</span>
+          <span id="stepCategory" class="bg-times-yellowLight text-times-black px-2.5 py-0.5 rounded-full border border-times-yellow/60">
+            基本条件の絞り込み
+          </span>
+        </div>
+        <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+          <div
+            id="progressBar"
+            class="h-full bg-times-yellow transition-all duration-300 rounded-full"
+            style="width: 12.5%"
+          ></div>
+        </div>
+      </div>
+
+      <!-- 質問カード -->
+      <div id="questionCard" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-gray-200/80 animate-card">
+        <div class="mb-5">
+          <h2 id="questionTitle" class="text-xl sm:text-2xl font-black text-times-black leading-snug"></h2>
+          <p id="questionNote" class="text-xs font-medium text-gray-500 mt-1.5 leading-relaxed hidden"></p>
+        </div>
+
+        <!-- 選択肢コンテナ -->
+        <div id="optionsContainer" class="space-y-3"></div>
+
+        <!-- 戻るボタン -->
+        <div id="navFooter" class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between">
+          <button
+            id="prevBtn"
+            type="button"
+            class="text-sm font-bold text-gray-500 hover:text-times-black py-2 px-3 rounded-xl hover:bg-gray-100 transition flex items-center gap-1"
+          >
+            <span>← 1つ前の質問に戻る</span>
+          </button>
+          <span class="text-xs text-gray-400 font-medium">タップで次へ進みます</span>
+        </div>
+      </div>
+
+      <!-- 免責事項（最初の画面に表示） -->
+      <div
+        id="disclaimerBox"
+        class="mt-4 bg-white/90 border border-gray-200/90 rounded-2xl p-4 text-[11px] sm:text-xs text-gray-500 leading-relaxed"
+      >
+        このツールは個人が開発したものであり、タイムズモビリティ株式会社様とは一切関係がありません。内容の正確性には万全を期していますが、最新の情報は公式サイトを確認したうえで、自己の判断で本ツールを利用してください
+      </div>
+    </div>
+
+    <!-- 結果表示エリア -->
+    <div id="resultContainer" class="hidden space-y-5 animate-card">
+      <!-- 結果ヘッダーバナー -->
+      <div class="bg-times-black text-white rounded-3xl p-5 sm:p-6 shadow-md relative overflow-hidden">
+        <div class="relative z-10">
+          <span class="inline-block bg-times-yellow text-times-black text-xs font-black px-3 py-1 rounded-full mb-2">
+            診断完了・おすすめTOP3
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black leading-snug">
+            あなたにぴったりのタイムズカーはこれ！
+          </h2>
+          <p class="text-xs sm:text-sm text-gray-300 mt-1.5 leading-relaxed">
+            希望条件と台数の多さ(借りやすさ)から、ベストな候補を厳選しました。
+          </p>
+
+          <!-- 選択した条件チップ -->
+          <div id="selectedSummaryChips" class="flex flex-wrap gap-1.5 mt-4 pt-3 border-t border-neutral-700"></div>
+        </div>
+      </div>
+
+      <!-- 6〜8人選択時の定員確認注意バナー -->
+      <div
+        id="capacityWarningBanner"
+        class="hidden bg-blue-50 border-2 border-blue-300 text-blue-950 rounded-2xl p-4 text-xs sm:text-sm font-bold leading-relaxed flex items-start gap-2.5"
+      >
+        <span class="text-base shrink-0">ℹ️</span>
+        <span>6〜8人でのご利用を選択されています。車両の仕様によって定員（6名・7名・8名）が異なるため、おすすめされた車種の定員が希望の人数に合っているか事前にご確認ください。</span>
+      </div>
+
+      <!-- メーカーフォールバック案内バナー -->
+      <div
+        id="makerFallbackBanner"
+        class="hidden bg-amber-50 border-2 border-amber-300 text-amber-950 rounded-2xl p-4 text-xs sm:text-sm font-bold leading-relaxed flex items-start gap-2.5"
+      >
+        <span class="text-base shrink-0">⚠️</span>
+        <span>指定されたメーカーでは条件に合うおすすめ車種がありませんでした。代わりの車種を表示します。</span>
+      </div>
+
+      <!-- おすすめ車種カードリスト -->
+      <div id="recommendationsList" class="space-y-4"></div>
+
+      <!-- 下部アクションボタン -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-200/80">
+        <button
+          id="restartBtn"
+          type="button"
+          class="w-full py-3.5 px-5 rounded-2xl bg-times-yellow hover:bg-times-yellowHover text-times-black font-black text-base shadow-sm transition active:scale-[0.99]"
+        >
+          最初からやり直す
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- フッター -->
+  <footer class="text-center text-xs text-gray-400 py-5 px-4">
+    <p>※クラス料金は調査時点の参考値です。実際の空き状況は公式サイトでご確認ください。</p>
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * 【メンテナンス用データ】タイムズカー 対象23車種マスターデータ (CAR_DATA)
+     * ----------------------------------------------------------------------------
+     * 後からGitHub Pages等で配備数を更新したい場合は、各車種の `stations` の数字だけを
+     * 書き換えてください。ボーナス点（4000以上:+1.5, 1400以上:+1.0, 700以上:+0.5）は
+     * 自動で再計算されます。
+     * ============================================================================
+     */
+    const CAR_DATA = [
+      {
+        id: 'yaris',
+        name: 'ヤリス',
+        maker: 'TOYOTA',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: false,
+        spaciousBonus: false,
+        stations: 8387,
+        code: 'C2223',
+        scores: { cheap: 3, beginner: 3, date: 1.5, highway: 1.5, slide: 0 },
+        desc: 'タイムズカー台数最多の王道車種。小回りが利き、街乗りからちょっとした遠出まで安心の1台です。',
+        tip: '(なし)'
+      },
+      {
+        id: 'aqua',
+        name: 'アクア',
+        maker: 'TOYOTA',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: false,
+        spaciousBonus: true,
+        stations: 7762,
+        code: 'C2209',
+        scores: { cheap: 3, beginner: 1.5, date: 1.5, highway: 3, slide: 0 },
+        desc: '静かで力強い走りが魅力のハイブリッド車。高速道路や長距離移動でも比較的安定して走れます。コーナーセンサーがついているモデルが多く、駐車場や狭い道でも安心です。',
+        tip: 'シフトレバーの操作がやや特殊です。発進前に一度パターンを確認すると安心です。またパーキングブレーキはペダルを左足で踏む「足踏み式」の車両が多めです。発進時は強く踏んで解除します。'
+      },
+      {
+        id: 'mazda2',
+        name: 'MAZDA2',
+        maker: 'MAZDA',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: false,
+        spaciousBonus: false,
+        stations: 6881,
+        code: 'C2220',
+        scores: { cheap: 3, beginner: 3, date: 3, highway: 1.5, slide: 0 },
+        desc: '運転しやすいサイズ感ながら、内外装の質感がピカイチ。左側部や上からの視点のビュー機能が搭載されている車種も多く、初めてのドライブには非常におすすめです。',
+        tip: 'カーナビは画面タッチではなく手元のダイヤルで操作します。利用時間の延長はスマホアプリから行いましょう。'
+      },
+      {
+        id: 'note',
+        name: 'ノート e-POWER',
+        maker: 'NISSAN',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: false,
+        spaciousBonus: true,
+        stations: 5120,
+        code: 'C2216',
+        scores: { cheap: 3, beginner: 0, date: 1.5, highway: 3, slide: 0 },
+        desc: '滑らかで力強い加速と静粛性が魅力。アラウンドビューモニター搭載車も多く、駐車のしやすさも魅力です。',
+        tip: 'シフトレバーの操作が特殊です。発進前に一度パターンを確認すると安心です。また、アクセルを離すと自動でブレーキがかかる「ワンペダル操作」が特徴なので、これが苦手ならスイッチで「NORMAL」モードに切り替えましょう。'
+      },
+      {
+        id: 'yariscross',
+        name: 'ヤリスクロス',
+        maker: 'TOYOTA',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: true,
+        spaciousBonus: true,
+        stations: 4392,
+        code: 'O1238',
+        scores: { cheap: 3, beginner: 1.5, date: 3, highway: 1.5, slide: 0 },
+        desc: '程よいアイポイントの高さで視界が広く、運転しやすさとSUVらしいおしゃれさを両立。荷室も広めで2〜3人での遠出にぴったりです。',
+        tip: 'パーキングブレーキはボタンで操作する「電子式」です。丸みを帯びた車体で全幅がやや広めなので、狭い道でのすれ違い時は少しだけ注意しましょう。'
+      },
+      {
+        id: 'solio',
+        name: 'ソリオ',
+        maker: 'SUZUKI',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: true,
+        spaciousBonus: true,
+        stations: 3823,
+        code: 'C1219',
+        scores: { cheap: 3, beginner: 3, date: 0, highway: 0, slide: 3 },
+        desc: '5ナンバーのコンパクトな幅に両側スライドドアを備えた万能モデル。視界が広く四角いボディで車両感覚がつかみやすいです。',
+        tip: '高速道路で強い横風を受けると少しふらつきやすいので、控えめな速度が安心です。'
+      },
+      {
+        id: 'swift',
+        name: 'スイフト',
+        maker: 'SUZUKI',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: false,
+        spaciousBonus: false,
+        stations: 2822,
+        code: 'C1207',
+        scores: { cheap: 3, beginner: 3, date: 1.5, highway: 1.5, slide: 0 },
+        desc: 'スポーティで軽快な走りが特徴。運転に慣れていない人でも思い通りに扱いやすいコンパクトカーです。',
+        tip: '(なし)'
+      },
+      {
+        id: 'fit',
+        name: 'フィット',
+        maker: 'Honda',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: false,
+        spaciousBonus: true,
+        stations: 2435,
+        code: 'C1208',
+        scores: { cheap: 3, beginner: 3, date: 0, highway: 1.5, slide: 0 },
+        desc: 'コンパクトカーの中では後部座席の足元が広く、荷物の積載性も高い車種です。',
+        tip: 'パーキングブレーキはボタンで操作する「電子式」が多めです。'
+      },
+      {
+        id: 'wagonr_smile',
+        name: 'ワゴンRスマイル',
+        maker: 'SUZUKI',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '4名',
+        maxPax: 4,
+        largeCargoOk: false,
+        spaciousBonus: false,
+        stations: 1686,
+        code: 'K1270',
+        scores: { cheap: 3, beginner: 3, date: 1.5, highway: 0, slide: 3 },
+        desc: '軽自動車の運転しやすさに、便利なスライドドアと丸目の愛らしいデザインをプラス。狭い駐車場でもドアの開閉に気を遣いません。',
+        tip: 'パーキングブレーキはペダルを左足で踏む「足踏み式」の車両が多めです。発進時は強く踏んで解除します。'
+      },
+      {
+        id: 'hustler',
+        name: 'ハスラー',
+        maker: 'SUZUKI',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '4名',
+        maxPax: 4,
+        largeCargoOk: false,
+        spaciousBonus: false,
+        stations: 1605,
+        code: 'K1258',
+        scores: { cheap: 3, beginner: 3, date: 1.5, highway: 0, slide: 0 },
+        desc: '遊び心のあるSUVスタイルでデートやレジャー気分が盛り上がる軽自動車。視点が高めで前方の見通しが良く、狭い道もスイスイ走れます。',
+        tip: 'パーキングブレーキはペダルを左足で踏む「足踏み式」の車両が多めです。発進時は強く踏んで解除します。'
+      },
+      {
+        id: 'raize',
+        name: 'ライズ',
+        maker: 'TOYOTA',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: true,
+        spaciousBonus: true,
+        stations: 1499,
+        code: 'C1233',
+        scores: { cheap: 3, beginner: 3, date: 1.5, highway: 0, slide: 0 },
+        desc: 'コンパクトSUVの中でも圧倒的に車両感覚がつかみやすい1台。荷室も広めです。',
+        tip: '(なし)'
+      },
+      {
+        id: 'roox',
+        name: 'ルークス',
+        maker: 'NISSAN',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '4名',
+        maxPax: 4,
+        largeCargoOk: false,
+        spaciousBonus: false,
+        stations: 1424,
+        code: 'K1236',
+        scores: { cheap: 3, beginner: 3, date: 0, highway: 0, slide: 3 },
+        desc: '広い室内空間が魅力。公式でも「運転しやすい」と推奨される安心の街乗りモデルです。',
+        tip: 'パーキングブレーキはペダルを左足で踏む「足踏み式」の車両が多めです。発進時は強く踏んで解除します。'
+      },
+      {
+        id: 'roomy',
+        name: 'ルーミー',
+        maker: 'TOYOTA',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: true,
+        spaciousBonus: true,
+        stations: 898,
+        code: 'C0208',
+        scores: { cheap: 3, beginner: 3, date: 0, highway: 0, slide: 3 },
+        desc: '軽自動車並みの小回り性能と室内空間の広さを両立。買い物などの近場利用に最適です。',
+        tip: 'パーキングブレーキはペダルを左足で踏む「足踏み式」の車両が多めです。発進時は強く踏んで解除します。'
+      },
+      {
+        id: 'nbox',
+        name: 'N-BOX',
+        maker: 'Honda',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '4名',
+        maxPax: 4,
+        largeCargoOk: false,
+        spaciousBonus: false,
+        stations: 897,
+        code: 'K1243',
+        scores: { cheap: 3, beginner: 3, date: 0, highway: 0, slide: 3 },
+        desc: '軽自動車の定番中の定番。室内が広いうえに車の四隅の感覚がつかみやすく、初心者でも安心して運転できます。',
+        tip: 'パーキングブレーキはボタンで操作する「電子式」が多めです。'
+      },
+      {
+        id: 'aura',
+        name: 'オーラ e-POWER',
+        maker: 'NISSAN',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: false,
+        spaciousBonus: false,
+        stations: 852,
+        code: 'C4232',
+        scores: { cheap: 3, beginner: 0, date: 3, highway: 3, slide: 0 },
+        desc: '内装の高級感と静粛性が圧倒的にすぐれたプレミアムコンパクト。少し特別なドライブにぴったりの1台です。',
+        tip: 'シフトレバーの操作が特殊です。発進前に一度パターンを確認すると安心です。また、アクセルを離すと自動でブレーキがかかる「ワンペダル操作」が特徴なので、これが苦手ならスイッチで「NORMAL」モードに切り替えましょう。'
+      },
+      {
+        id: 'mazda3',
+        name: 'MAZDA3',
+        maker: 'MAZDA',
+        carClass: 'ベーシック',
+        price15m: 220,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: false,
+        spaciousBonus: false,
+        stations: 778,
+        code: 'C2219',
+        scores: { cheap: 3, beginner: 0, date: 3, highway: 3, slide: 0 },
+        desc: 'タイムズカー屈指の美しいデザインと上質な内装、高速道路での抜群の安定性が魅力。特別な長距離ドライブなら最有力候補です。',
+        tip: '後方の視界が良くないうえに車幅が広く、カメラビュー機能も少ないため運転には慣れが必要です。ノーズ(前方)部分が長いため特に要注意です。利用時間の延長はスマホアプリから行いましょう。'
+      },
+      {
+        id: 'sienta',
+        name: 'シエンタ',
+        maker: 'TOYOTA',
+        carClass: 'ミドル',
+        price15m: 330,
+        capacityLabel: '6〜7名',
+        maxPax: 7,
+        largeCargoOk: true,
+        spaciousBonus: true,
+        stations: 1863,
+        code: 'C4215',
+        scores: { cheap: 1.0, beginner: 1.5, date: 0, highway: 1.5, slide: 3.5 },
+        desc: '大きすぎないサイズ感で運転しやすく、スライドドアと3列シートを備えたコンパクトミニバン。5〜6人移動なら第一候補です。',
+        tip: 'パーキングブレーキはペダルを左足で踏む「足踏み式」か、ボタンで操作する「電子式」です。6～7名+荷物の場合は「ノア」や「セレナ」の方がゆとりがあります。'
+      },
+      {
+        id: 'cx30',
+        name: 'CX-30',
+        maker: 'MAZDA',
+        carClass: 'ミドル',
+        price15m: 330,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: true,
+        spaciousBonus: true,
+        stations: 871,
+        code: 'O1233',
+        scores: { cheap: 1.0, beginner: 0, date: 3, highway: 3, slide: 0 },
+        desc: '美しいシルエットのSUV。上質なインテリアと安定した走りで、長距離のデートや旅行にぴったりです。',
+        tip: '全幅が広いため、普段使いよりはゆったりとした幹線道路のドライブに向いています。カーナビは画面タッチではなく手元のダイヤルで操作します。利用時間の延長はスマホアプリから行いましょう。'
+      },
+      {
+        id: 'freed',
+        name: 'フリード',
+        maker: 'Honda',
+        carClass: 'ミドル',
+        price15m: 330,
+        capacityLabel: '7名',
+        maxPax: 7,
+        largeCargoOk: true,
+        spaciousBonus: true,
+        stations: 579,
+        code: 'C4211',
+        scores: { cheap: 1.0, beginner: 1.5, date: 0, highway: 1.5, slide: 3.5 },
+        desc: '「ちょうどいい」サイズ感の定番コンパクトミニバン。大人が乗ってもゆったりくつろげます。',
+        tip: 'パーキングブレーキはペダルを左足で踏む「足踏み式」か、ボタンで操作する「電子式」です。6～7名+荷物の場合は「ノア」や「セレナ」の方がゆとりがあります。'
+      },
+      {
+        id: 'prius',
+        name: 'プリウス',
+        maker: 'TOYOTA',
+        carClass: 'ミドル',
+        price15m: 330,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: false,
+        spaciousBonus: true,
+        stations: 355,
+        code: 'M2212',
+        scores: { cheap: 1.0, beginner: 0, date: 3, highway: 3, slide: 0 },
+        desc: 'スタイリッシュな外観と低重心ならではの安定した高速走行が魅力。燃費が良く遠出でもスマートに乗りこなせる1台です。',
+        tip: 'シフトレバーの操作がやや特殊です。発進前に一度パターンを確認すると安心です。後方視界があまり良くないため注意が必要です。'
+      },
+      {
+        id: 'cx5',
+        name: 'CX-5',
+        maker: 'MAZDA',
+        carClass: 'ミドル',
+        price15m: 330,
+        capacityLabel: '5名',
+        maxPax: 5,
+        largeCargoOk: true,
+        spaciousBonus: true,
+        stations: 314,
+        code: 'O1208',
+        scores: { cheap: 1.0, beginner: 0, date: 3, highway: 3, slide: 0 },
+        desc: '堂々としたボディと力強い走りが特徴の本格SUV。長距離移動でも疲れにくく、大荷物を積んでの旅行やアウトドアに最適です。',
+        tip: '車幅はタイムズカーの中でも最大クラスです。細い道や狭い駐車場は避け、ゆとりのあるルートがおすすめです。カーナビは画面タッチではなく手元のダイヤルで操作します。利用時間の延長はスマホアプリから行いましょう。'
+      },
+      {
+        id: 'noah',
+        name: 'ノア',
+        maker: 'TOYOTA',
+        carClass: 'プレミアム',
+        price15m: 440,
+        capacityLabel: '7〜8名',
+        maxPax: 8,
+        largeCargoOk: true,
+        spaciousBonus: true,
+        stations: 902,
+        code: 'W1209',
+        scores: { cheap: 0, beginner: 0, date: 0, highway: 3, slide: 3.5 },
+        desc: '王道のグループ向けミニバン。視界が高く見晴らしが良いため、見た目の大きさ以上に運転しやすいのが特徴です。',
+        tip: '全長・全高ともに大きいため、バック駐車時は後ろの距離感と屋根の高さ(立体駐車場など)に気をつけましょう。'
+      },
+      {
+        id: 'serena',
+        name: 'セレナ',
+        maker: 'NISSAN',
+        carClass: 'プレミアム',
+        price15m: 440,
+        capacityLabel: '8名',
+        maxPax: 8,
+        largeCargoOk: true,
+        spaciousBonus: true,
+        stations: 460,
+        code: 'W1404',
+        scores: { cheap: 0, beginner: 0, date: 0, highway: 3, slide: 3.5 },
+        desc: '8人までしっかり乗れる広々とした室内空間が魅力。加速力も良く、大人数でも安心です。',
+        tip: 'シフト操作はボタン式です。全長・全幅ともに大きいため、取り回しには注意が必要です。'
+      }
+    ];
+
+    /**
+     * 質問定義（全8問）
+     */
+    const QUESTIONS = [
+      {
+        id: 'passengers',
+        category: '基本条件の絞り込み',
+        title: 'Q1. 何人で乗りますか？',
+        type: 'choice',
+        options: [
+          { value: 2, label: '1〜2人' },
+          { value: 4, label: '3〜4人' },
+          { value: 5, label: '5人' },
+          { value: 6, label: '6〜8人' }
+        ]
+      },
+      {
+        id: 'luggage',
+        category: '基本条件の絞り込み',
+        title: 'Q2. 荷物の量はどれくらいですか？',
+        type: 'choice',
+        options: [
+          { value: 'light', label: '手ぶら・リュック程度' },
+          { value: 'medium', label: 'スーツケース数個程度' },
+          {
+            value: 'heavy',
+            label: 'キャンプ・スノボ等の大荷物',
+            subNote: '(軽自動車・コンパクトカーを除外します)'
+          }
+        ]
+      },
+      {
+        id: 'maker',
+        category: '好みのメーカー',
+        title: 'Q3. 乗りたいメーカーのこだわりはありますか？',
+        type: 'grid',
+        options: [
+          { value: 'ALL', label: '特になし（おまかせ）', recommended: true },
+          { value: 'TOYOTA', label: 'TOYOTA' },
+          { value: 'MAZDA', label: 'MAZDA' },
+          { value: 'NISSAN', label: 'NISSAN' },
+          { value: 'Honda', label: 'Honda' },
+          { value: 'SUZUKI', label: 'SUZUKI' }
+        ]
+      },
+      {
+        id: 'cheap',
+        category: '利用スタイル診断 (1/5)',
+        title: 'Q4. できるだけ利用料金を安く抑えたい？',
+        type: 'yesno'
+      },
+      {
+        id: 'easy',
+        category: '利用スタイル診断 (2/5)',
+        title: 'Q5. 運転にはまだ少し不安があり、小回りや見切りを重視したい？',
+        type: 'yesno'
+      },
+      {
+        id: 'date',
+        category: '利用スタイル診断 (3/5)',
+        title: 'Q6. デートやドライブなので、見た目のおしゃれさや雰囲気も重視したい？',
+        type: 'yesno'
+      },
+      {
+        id: 'highway',
+        category: '利用スタイル診断 (4/5)',
+        title: 'Q7. 高速道路を使う予定がある？',
+        type: 'yesno'
+      },
+      {
+        id: 'slide',
+        category: '利用スタイル診断 (5/5)',
+        title: 'Q8. スライドドアがある車種を選びたい？',
+        note: '駐車場が狭い・乗り降りがしやすいほうが良いなどの希望があれば「はい」を選択してください',
+        type: 'yesno'
+      }
+    ];
+
+    // 状態管理
+    let currentStep = 0;
+    const answers = {
+      passengers: null,
+      luggage: null,
+      maker: null,
+      cheap: null,
+      easy: null,
+      date: null,
+      highway: null,
+      slide: null
+    };
+
+    // DOM参照
+    const quizContainer = document.getElementById('quizContainer');
+    const resultContainer = document.getElementById('resultContainer');
+    const stepLabel = document.getElementById('stepLabel');
+    const stepCategory = document.getElementById('stepCategory');
+    const progressBar = document.getElementById('progressBar');
+    const questionCard = document.getElementById('questionCard');
+    const questionTitle = document.getElementById('questionTitle');
+    const questionNote = document.getElementById('questionNote');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const prevBtn = document.getElementById('prevBtn');
+    const disclaimerBox = document.getElementById('disclaimerBox');
+    const selectedSummaryChips = document.getElementById('selectedSummaryChips');
+    const capacityWarningBanner = document.getElementById('capacityWarningBanner');
+    const makerFallbackBanner = document.getElementById('makerFallbackBanner');
+    const recommendationsList = document.getElementById('recommendationsList');
+    const restartBtn = document.getElementById('restartBtn');
+
+    /**
+     * 配備ステーション数から自動ボーナス点を計算
+     * 4000以上:+1.5, 1400以上:+1.0, 700以上:+0.5, それ未満:0
+     */
+    function getStationBonus(stations) {
+      if (stations >= 4000) return 1.5;
+      if (stations >= 1400) return 1.0;
+      if (stations >= 700) return 0.5;
+      return 0.0;
+    }
+
+    /**
+     * 質問ステップの描画
+     */
+    function renderQuestion() {
+      const q = QUESTIONS[currentStep];
+      const total = QUESTIONS.length;
+
+      stepLabel.textContent = `STEP ${currentStep + 1} / ${total}`;
+      stepCategory.textContent = q.category;
+      progressBar.style.width = `${((currentStep + 1) / total) * 100}%`;
+
+      // アニメーション再発火
+      questionCard.classList.remove('animate-card');
+      void questionCard.offsetWidth;
+      questionCard.classList.add('animate-card');
+
+      questionTitle.textContent = q.title;
+      if (q.note) {
+        questionNote.textContent = q.note;
+        questionNote.classList.remove('hidden');
+      } else {
+        questionNote.textContent = '';
+        questionNote.classList.add('hidden');
+      }
+
+      optionsContainer.innerHTML = '';
+
+      if (q.type === 'choice') {
+        optionsContainer.className = 'space-y-3';
+        q.options.forEach((opt) => {
+          const isSelected = answers[q.id] === opt.value;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-4 rounded-2xl border-2 transition flex items-center justify-between gap-3 active:scale-[0.99] ${
+            isSelected
+              ? 'border-times-black bg-times-yellowLight shadow-xs'
+              : 'border-gray-200 bg-white hover:border-times-yellow hover:bg-times-yellowLight/40'
+          }`;
+          btn.innerHTML = `
+            <div class="flex-1 min-w-0">
+              <div class="font-black text-base text-times-black">${opt.label}</div>
+              ${
+                opt.subNote
+                  ? `<div class="text-xs text-gray-500 mt-1 font-medium">${opt.subNote}</div>`
+                  : ''
+              }
+            </div>
+            <span class="text-gray-400 font-bold text-sm shrink-0">→</span>
+          `;
+          btn.addEventListener('click', () => handleSelect(q.id, opt.value));
+          optionsContainer.appendChild(btn);
+        });
+      } else if (q.type === 'grid') {
+        optionsContainer.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+        q.options.forEach((opt) => {
+          const isSelected = answers[q.id] === opt.value;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          if (opt.recommended) {
+            // 「特になし（おまかせ）」のみタイムズカーイエローで強調
+            btn.className = `sm:col-span-2 text-left p-4 rounded-2xl border-2 transition flex items-center justify-between gap-2 shadow-sm active:scale-[0.98] ${
+              isSelected
+                ? 'border-times-black bg-times-yellow ring-2 ring-times-yellow/50'
+                : 'border-times-yellow bg-times-yellow hover:bg-times-yellowHover hover:border-times-black/30'
+            }`;
+            btn.innerHTML = `
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-black text-base text-times-black">${opt.label}</span>
+                <span class="text-[11px] font-black bg-times-black text-times-yellow px-2 py-0.5 rounded-full">
+                  おすすめ
+                </span>
+              </div>
+              <span class="text-times-black font-black text-sm shrink-0">→</span>
+            `;
+          } else {
+            // 各メーカーボタンはニュートラルな白カード
+            btn.className = `text-left p-4 rounded-2xl border-2 transition flex items-center justify-between active:scale-[0.98] ${
+              isSelected
+                ? 'border-times-black bg-times-yellowLight shadow-xs'
+                : 'border-gray-200 bg-white hover:border-times-yellow hover:bg-times-yellowLight/40'
+            }`;
+            btn.innerHTML = `
+              <span class="font-black text-base text-times-black">${opt.label}</span>
+              <span class="text-gray-400 font-bold text-sm">→</span>
+            `;
+          }
+
+          btn.addEventListener('click', () => handleSelect(q.id, opt.value));
+          optionsContainer.appendChild(btn);
+        });
+      } else if (q.type === 'yesno') {
+        optionsContainer.className = 'grid grid-cols-2 gap-3 pt-1';
+
+        const yesNoOptions = [
+          { value: true, label: 'はい' },
+          { value: false, label: 'いいえ' }
+        ];
+
+        yesNoOptions.forEach((opt) => {
+          const isSelected = answers[q.id] === opt.value;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          // 「はい」「いいえ」で完全に同一のデザイン・配色
+          btn.className = `py-6 px-4 rounded-2xl border-2 transition text-center flex items-center justify-center active:scale-[0.98] ${
+            isSelected
+              ? 'border-times-black bg-times-yellowLight shadow-xs'
+              : 'border-gray-200 bg-white hover:border-times-yellow hover:bg-times-yellowLight/40'
+          }`;
+          btn.innerHTML = `<span class="text-xl sm:text-2xl font-black text-times-black">${opt.label}</span>`;
+          btn.addEventListener('click', () => handleSelect(q.id, opt.value));
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      // 戻るボタン・免責事項の表示制御（最初の質問画面のみ免責事項を表示）
+      if (currentStep === 0) {
+        prevBtn.classList.add('invisible');
+        disclaimerBox.classList.remove('hidden');
+      } else {
+        prevBtn.classList.remove('invisible');
+        disclaimerBox.classList.add('hidden');
+      }
+    }
+
+    /**
+     * 回答選択時の処理
+     */
+    function handleSelect(key, value) {
+      answers[key] = value;
+      if (currentStep < QUESTIONS.length - 1) {
+        currentStep++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    /**
+     * 絞り込み＆スコアリング計算ロジック
+     */
+    function calculateRecommendations() {
+      // 1. 基本足切りフィルタリング（乗車人数＆荷物量）
+      let baseCandidates = CAR_DATA.filter((car) => {
+        if (car.maxPax < answers.passengers) return false;
+
+        // キャンプ・スノボ等の大荷物なら積載対応車種（largeCargoOk）のみ残す
+        if (answers.luggage === 'heavy' && !car.largeCargoOk) {
+          return false;
+        }
+
+        // 「6〜8人」かつ「大荷物」の場合は、3列目使用時に荷室が狭くなるシエンタ・フリードを除外
+        if (
+          answers.passengers === 6 &&
+          answers.luggage === 'heavy' &&
+          (car.id === 'sienta' || car.id === 'freed')
+        ) {
+          return false;
+        }
+
+        return true;
+      });
+
+      // 万が一候補が極端に少なくなった場合の安全策（6〜8人＋大荷物の除外条件は維持）
+      if (baseCandidates.length === 0) {
+        baseCandidates = CAR_DATA.filter((car) => car.maxPax >= answers.passengers);
+      }
+
+      // 2. メーカー指定チェック（残存候補内に指定メーカーがあればそのメーカーに限定）
+      let makerFallback = false;
+      let targetCandidates = baseCandidates;
+
+      if (answers.maker && answers.maker !== 'ALL') {
+        const makerMatched = baseCandidates.filter((car) => car.maker === answers.maker);
+        if (makerMatched.length > 0) {
+          targetCandidates = makerMatched;
+        } else {
+          makerFallback = true;
+        }
+      }
+
+      // 3. スコアリング計算
+      const isSpaciousNeed = answers.passengers === 4 || answers.luggage === 'medium';
+
+      const scored = targetCandidates.map((car) => {
+        let score = getStationBonus(car.stations); // 配備数自動ボーナスを初期点に設定
+
+        // Q1で「3〜4人」またはQ2で「スーツケース数個程度」が選ばれた場合の室内・荷室広さ加点 (+1.5点)
+        if (isSpaciousNeed && car.spaciousBonus) {
+          score += 1.5;
+        }
+
+        // Q4: 安さ重視 (◎:+3, ○:+1.5, -:0)
+        if (answers.cheap) {
+          score += car.scores.cheap;
+        }
+
+        // Q5: 運転不安 (◎:+3, ○:+1.5, -:0)
+        if (answers.easy) {
+          score += car.scores.beginner;
+        }
+
+        // Q6: デート (◎:+3, ○:+1.5, -:0)
+        if (answers.date) {
+          score += car.scores.date;
+        }
+
+        // Q7: 高速道路 (◎:+3, ○:+1.5, -:0)
+        if (answers.highway) {
+          score += car.scores.highway;
+        }
+
+        // Q8: スライドドア (◎:+3, ○:+1.5, -:0)
+        if (answers.slide) {
+          score += car.scores.slide;
+        }
+
+        return {
+          ...car,
+          score
+        };
+      });
+
+      // スコア降順（同点なら配備ステーション数が多い順）でソート
+      scored.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return b.stations - a.stations;
+      });
+
+      return {
+        top3: scored.slice(0, 3),
+        makerFallback
+      };
+    }
+
+    /**
+     * 結果画面の描画
+     */
+    function showResults() {
+      quizContainer.classList.add('hidden');
+      resultContainer.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // 選択条件サマリーチップ生成
+      const pLabel = QUESTIONS[0].options.find((o) => o.value === answers.passengers)?.label;
+      const lLabel = QUESTIONS[1].options.find((o) => o.value === answers.luggage)?.label;
+      const mLabel = QUESTIONS[2].options.find((o) => o.value === answers.maker)?.label;
+
+      const chips = [pLabel, lLabel, mLabel];
+      if (answers.cheap) chips.push('料金安さ重視');
+      if (answers.easy) chips.push('小回り・運転不安あり');
+      if (answers.date) chips.push('おしゃれ・デート重視');
+      if (answers.highway) chips.push('高速道路あり');
+      if (answers.slide) chips.push('スライドドア希望');
+
+      selectedSummaryChips.innerHTML = chips
+        .map(
+          (text) =>
+            `<span class="text-[11px] font-bold bg-neutral-800 text-gray-200 px-2.5 py-1 rounded-lg border border-neutral-600">${text}</span>`
+        )
+        .join('');
+
+      const { top3, makerFallback } = calculateRecommendations();
+
+      // 6〜8人選択時の定員確認バナー表示制御
+      if (answers.passengers === 6) {
+        capacityWarningBanner.classList.remove('hidden');
+      } else {
+        capacityWarningBanner.classList.add('hidden');
+      }
+
+      // メーカー不一致時の断り書きバナー表示制御
+      if (makerFallback) {
+        makerFallbackBanner.classList.remove('hidden');
+      } else {
+        makerFallbackBanner.classList.add('hidden');
+      }
+
+      const rankStyles = [
+        {
+          badgeBg: 'bg-times-yellow text-times-black',
+          border: 'border-times-yellow ring-2 ring-times-yellow/40',
+          title: '👑 第1位 ベストマッチ'
+        },
+        {
+          badgeBg: 'bg-times-black text-white',
+          border: 'border-gray-200',
+          title: '🥈 第2位 おすすめ候補'
+        },
+        {
+          badgeBg: 'bg-gray-700 text-white',
+          border: 'border-gray-200',
+          title: '🥉 第3位 おすすめ候補'
+        }
+      ];
+
+      recommendationsList.innerHTML = top3
+        .map((car, index) => {
+          const style = rankStyles[index];
+          const classBadgeColor =
+            car.carClass === 'ベーシック'
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              : car.carClass === 'ミドル'
+              ? 'bg-blue-50 text-blue-800 border-blue-200'
+              : 'bg-purple-50 text-purple-800 border-purple-200';
+
+          const searchUrl = `https://share.timescar.jp/view/station/list.jsp?searchKbn=3&carModel=${car.code}`;
+          const hasTip = car.tip && car.tip.trim() !== '' && car.tip.trim() !== '(なし)';
+
+          return `
+            <article class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border-2 ${style.border} transition">
+              <!-- 順位バッジ -->
+              <div class="mb-3">
+                <span class="inline-block text-xs font-black px-3 py-1 rounded-full ${style.badgeBg}">
+                  ${style.title}
+                </span>
+              </div>
+
+              <!-- 車種名＆基本スペック -->
+              <div class="mb-3.5">
+                <div class="flex items-baseline gap-2 flex-wrap">
+                  <h3 class="text-2xl font-black text-times-black tracking-tight">${car.name}</h3>
+                  <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">${car.maker}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 mt-2 text-xs font-bold">
+                  <span class="px-2.5 py-0.5 rounded-md border ${classBadgeColor}">
+                    ${car.carClass}（${car.price15m}円/15分）
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-md bg-gray-100 text-gray-700">
+                    定員：${car.capacityLabel}
+                  </span>
+                </div>
+              </div>
+
+              <!-- おすすめ解説 -->
+              <p class="text-sm text-gray-700 leading-relaxed ${hasTip ? 'mb-4' : 'mb-5'}">
+                ${car.desc}
+              </p>
+
+              ${
+                hasTip
+                  ? `
+              <!-- 乗車前ワンポイントメモ -->
+              <div class="bg-gray-50 border border-gray-200/90 rounded-2xl p-3.5 mb-4">
+                <div class="text-xs font-black text-times-black mb-1 flex items-center gap-1">
+                  <span>💡</span>
+                  <span>乗車前ワンポイントメモ</span>
+                </div>
+                <p class="text-xs text-gray-600 leading-relaxed">
+                  ${car.tip}
+                </p>
+              </div>
+              `
+                  : ''
+              }
+
+              <!-- ステーション検索リンク -->
+              <a
+                href="${searchUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full py-3 px-4 rounded-2xl bg-times-black hover:bg-neutral-800 text-white font-bold text-sm flex items-center justify-center gap-1.5 transition shadow-xs"
+              >
+                <span>近くのステーションで空きを探す</span>
+                <span class="text-times-yellow font-black">↗</span>
+              </a>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // イベントリスナー登録
+    prevBtn.addEventListener('click', () => {
+      if (currentStep > 0) {
+        currentStep--;
+        renderQuestion();
+      }
+    });
+
+    restartBtn.addEventListener('click', () => {
+      currentStep = 0;
+      Object.keys(answers).forEach((k) => (answers[k] = null));
+      resultContainer.classList.add('hidden');
+      quizContainer.classList.remove('hidden');
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // 初期描画
+    renderQuestion();
+  </script>
+</body>
+</html>
